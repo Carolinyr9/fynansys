@@ -1,5 +1,4 @@
 async function loadDashboard() {
-
     try {
         const response = await fetch('http://127.0.0.1:8000/dashboard')
 
@@ -7,27 +6,29 @@ async function loadDashboard() {
             throw new Error(`Erro: ${response.status}`)
         }
 
-        const dados = await response.json()
-        console.log("Dados recebidos:", dados)
+        const dashboardData = await response.json()
+        console.log("Dados recebidos:", dashboardData)
 
-        const currency = new Intl.NumberFormat("pt-BR", {style: "currency",currency: "BRL"})
+        const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        })
 
-        const total_income = document.getElementById("total_income")
-        total_income.textContent = currency.format(dados.total_income)
+        const totalIncomeElement = document.getElementById("total-income")
+        totalIncomeElement.textContent = currencyFormatter.format(dashboardData.total_income)
 
-        const total_expenses = document.getElementById("total_expenses")
-        total_expenses.textContent = currency.format(dados.total_expenses)
+        const totalExpensesElement = document.getElementById("total-expenses")
+        totalExpensesElement.textContent = currencyFormatter.format(dashboardData.total_expenses)
 
-        const actual_balance = document.getElementById("actual_balance")
-        actual_balance.textContent = currency.format(dados.balance)
+        const actualBalanceElement = document.getElementById("actual-balance")
+        actualBalanceElement.textContent = currencyFormatter.format(dashboardData.balance)
 
-    } catch (erro) {
-        console.log("Falha na requisição: ", erro.message)
+    } catch (error) {
+        console.log("Falha na requisição: ", error.message)
     }
 }
 
 async function loadExpensesByCategory() {
-
     try {
         const response = await fetch('http://127.0.0.1:8000/dashboard/expenses-by-categories')
 
@@ -35,33 +36,35 @@ async function loadExpensesByCategory() {
             throw new Error(`Erro: ${response.status}`)
         }
 
-        const dados = await response.json()
-        console.log("Dados recebidos:", dados)
+        const expensesByCategory = await response.json()
+        console.log("Dados recebidos:", expensesByCategory)
 
-        const currency = new Intl.NumberFormat("pt-BR", {style: "currency",currency: "BRL"})
+        const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        })
 
-        const div_principal = document.getElementById("expenses_by_categories")
-        div_principal.innerHTML = ""
+        const expensesContainer = document.getElementById("expenses-by-categories")
+        expensesContainer.innerHTML = ""
 
-        dados.forEach(element => {            
-            const div_categorias = document.createElement("div")
+        expensesByCategory.forEach(expenseItem => {
+            const categoryCard = document.createElement("div")
 
-            const category_name_element= document.createElement("p")
-            category_name_element.textContent = element.category_name
-            div_categorias.appendChild(category_name_element)
-            
-            const expense_element = document.createElement("p")
-            expense_element.textContent = currency.format(element.total_expenses)
-            div_categorias.appendChild(expense_element)
+            const categoryNameElement = document.createElement("p")
+            categoryNameElement.textContent = expenseItem.category-name
+            categoryCard.appendChild(categoryNameElement)
 
-            div_principal.appendChild(div_categorias)
-        });
-            
-    } catch (erro) {
-        console.log("Falha na requisição: ", erro.message)
+            const expenseAmountElement = document.createElement("p")
+            expenseAmountElement.textContent = currencyFormatter.format(expenseItem.total_expenses)
+            categoryCard.appendChild(expenseAmountElement)
+
+            expensesContainer.appendChild(categoryCard)
+        })
+
+    } catch (error) {
+        console.log("Falha na requisição: ", error.message)
     }
 }
 
 loadDashboard()
 loadExpensesByCategory()
-
