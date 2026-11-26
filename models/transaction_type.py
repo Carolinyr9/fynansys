@@ -1,5 +1,5 @@
 from enum import Enum
 
-class TransactionType(Enum):
-    INCOME = 1
-    EXPENSE = 2
+class TransactionType(str, Enum):
+    INCOME = "INCOME"
+    EXPENSE = "EXPENSE"
