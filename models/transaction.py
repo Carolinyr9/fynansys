@@ -22,6 +22,7 @@ class Transaction(Base):
     total_installments: Mapped[int] = mapped_column(default=0)
     value_installment: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0)
     actual_installment: Mapped[int] = mapped_column(default=0)
+    is_paid: Mapped[bool] = mapped_column(default=False)
     category_id: Mapped[int] = mapped_column(ForeignKey("category.id"))
 
     category: Mapped["Category"] = relationship(back_populates="transactions")

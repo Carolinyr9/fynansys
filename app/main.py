@@ -77,6 +77,7 @@ def search_category_by_name(name: str, session: Session = Depends(get_db)):
 
 @app.get("/transactions", response_model=list[TransactionResponse])
 def search_transactions(session: Session = Depends(get_db)):
+    sync_all_transactions(session)
     stmt = select(Transaction)
     transactions = session.scalars(stmt).all()
 
@@ -89,6 +90,10 @@ def get_transaction_by_id(id: int, session: Session = Depends(get_db)):
     if transaction is None:
         raise HTTPException(status_code=404, detail="Transaction not found")
 
+    if sync_installment_with_current_month(transaction):
+        session.commit()
+        session.refresh(transaction)
+
     return transaction
 
 @app.post("/transactions", response_model=TransactionResponse)
@@ -100,9 +105,10 @@ def create_transaction(transaction: TransactionCreate, session: Session = Depend
     if category is None:
         raise HTTPException(status_code=404, detail="Category id not found!")
 
-    validate_transaction_create(transaction)
+    payload = transaction.model_dump()
+    validate_transaction_data(payload)
 
-    transaction_instance = Transaction(title=transaction.title, transaction_type=transaction.transaction_type, description=transaction.description, amount=transaction.amount, date=transaction.date, is_installments=transaction.is_installments, total_installments=transaction.total_installments, value_installment=transaction.value_installment, actual_installment=transaction.actual_installment, category_id=transaction.category_id)
+    transaction_instance = Transaction(title=payload["title"], transaction_type=payload["transaction_type"], description=payload["description"], amount=payload["amount"], date=payload["date"], is_installments=payload["is_installments"], total_installments=payload["total_installments"], value_installment=payload["value_installment"], actual_installment=payload["actual_installment"], is_paid=payload.get("is_paid", False), category_id=payload["category_id"])
 
     session.add(transaction_instance)
     session.commit()
@@ -168,11 +174,21 @@ def validate_transaction_data(data: dict):
             raise HTTPException(status_code=400, detail="Invalid installment value")
 
     if data.get("is_installments") is True:
-        if data.get("total_installments", 0) < 2:
+        total = data.get("total_installments", 0)
+        actual = data.get("actual_installment", 0)
+        is_paid = bool(data.get("is_paid", False))
+
+        if total < 2:
             raise HTTPException(status_code=400, detail="Invalid total installments")
 
-        if not 1 <= data.get("actual_installment", 0) <= data["total_installments"]:
+        if actual < 1:
             raise HTTPException(status_code=400, detail="Invalid actual installment")
+
+        if actual > total:
+            data["actual_installment"] = total
+            data["is_paid"] = True
+        elif is_paid and actual == total:
+            data["is_paid"] = True
 
         if data.get("value_installment", 0) <= 0:
             raise HTTPException(status_code=400, detail="Invalid installment value")
@@ -181,10 +197,57 @@ def validate_transaction_data(data: dict):
         if data.get("total_installments", 0) != 0 or data.get("actual_installment", 0) != 0:
             raise HTTPException(status_code=400, detail="Installment fields must be zero for non-installment transactions")
 
+def _month_index(d: date) -> int:
+    return d.year * 12 + d.month
+
+
+def sync_installment_with_current_month(transaction: Transaction, today: date | None = None) -> bool:
+    """Atualiza parcela e quitacao quando o mes atual avanca em relacao a data da transacao."""
+    if today is None:
+        today = date.today()
+
+    if not transaction.is_installments or transaction.is_paid or transaction.total_installments <= 0:
+        return False
+
+    months_elapsed = _month_index(today) - _month_index(transaction.date)
+    if months_elapsed <= 0:
+        return False
+
+    new_installment = transaction.actual_installment + months_elapsed
+    last_day = monthrange(today.year, today.month)[1]
+    transaction.date = today.replace(day=min(transaction.date.day, last_day))
+
+    if new_installment > transaction.total_installments:
+        transaction.actual_installment = transaction.total_installments
+        transaction.is_paid = True
+    else:
+        transaction.actual_installment = new_installment
+
+    return True
+
+
+def sync_all_transactions(session: Session, today: date | None = None) -> None:
+    if today is None:
+        today = date.today()
+
+    stmt = select(Transaction).where(
+        Transaction.is_installments.is_(True),
+        Transaction.is_paid.is_(False),
+    )
+    transactions = session.scalars(stmt).all()
+    changed = False
+    for tx in transactions:
+        if sync_installment_with_current_month(tx, today):
+            changed = True
+    if changed:
+        session.commit()
+
+
 @app.get("/dashboard", response_model=DashboardResponse)
 def create_dashboard(session: Session = Depends(get_db)):
 
     today = date.today()
+    sync_all_transactions(session, today)
     start_date = today.replace(day=1)
     end_date = today.replace(day=monthrange(today.year, today.month)[1])
 
@@ -195,7 +258,10 @@ def create_dashboard(session: Session = Depends(get_db)):
 
     stmt = select(
         func.coalesce(func.sum(Transaction.amount), Decimal("0.00"))
-    ).where(Transaction.transaction_type == TransactionType.EXPENSE)
+    ).where(
+        Transaction.transaction_type == TransactionType.EXPENSE,
+        Transaction.is_paid.is_(False),
+    )
     total_expenses = session.scalar(stmt)
 
     balance = total_income - total_expenses
@@ -212,6 +278,7 @@ def create_dashboard(session: Session = Depends(get_db)):
         func.coalesce(func.sum(Transaction.amount), Decimal("0.00"))
     ).where(
         Transaction.transaction_type == TransactionType.EXPENSE,
+        Transaction.is_paid.is_(False),
         Transaction.date.between(start_date, end_date)
     )
     monthly_expenses = session.scalar(stmt)
@@ -246,16 +313,18 @@ def expenses_by_category(categoryId: int, session: Session = Depends(get_db)):
 @app.get("/dashboard/expenses-by-categories", response_model=list[ExpenseByCategory])
 def expenses_by_categories(session: Session = Depends(get_db)):
 
+    sync_all_transactions(session)
     stmt = (
         select(
             Category.id.label("category_id"),
             Category.name.label("category_name"),
             func.coalesce(func.sum(Transaction.amount), Decimal("0.00")).label("total_expenses")
         )
-        .outerjoin(Transaction, Transaction.category_id == Category.id)
-        .where(
-            (Transaction.transaction_type == TransactionType.EXPENSE)
-            | (Transaction.id.is_(None))
+        .outerjoin(
+            Transaction,
+            (Transaction.category_id == Category.id)
+            & (Transaction.transaction_type == TransactionType.EXPENSE)
+            & (Transaction.is_paid.is_(False)),
         )
         .group_by(Category.id, Category.name)
     )
@@ -274,11 +343,18 @@ def validate_transaction_update(transaction: TransactionUpdate, transaction_upda
         "total_installments": transaction_updated.total_installments,
         "actual_installment": transaction_updated.actual_installment,
         "value_installment": transaction_updated.value_installment,
+        "is_paid": transaction_updated.is_paid,
     }
 
-    data.update(transaction.model_dump(exclude_unset=True))
+    updates = transaction.model_dump(exclude_unset=True)
+    data.update(updates)
 
     validate_transaction_data(data)
 
-    return transaction.model_dump(exclude_unset=True)
+    if data.get("is_paid") is True and "is_paid" not in updates:
+        updates["is_paid"] = True
+        if "actual_installment" not in updates and data.get("actual_installment") != transaction_updated.actual_installment:
+            updates["actual_installment"] = data["actual_installment"]
+
+    return updates
 

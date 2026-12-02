@@ -13,6 +13,7 @@ class TransactionCreate(BaseModel):
     total_installments: int = 0
     value_installment: Decimal = Decimal("0.00")
     actual_installment: int = 0
+    is_paid: bool = False
     category_id: int
 
 class TransactionUpdate(BaseModel):
@@ -25,6 +26,7 @@ class TransactionUpdate(BaseModel):
     total_installments: int | None = None
     value_installment: Decimal | None = None
     actual_installment: int | None = None
+    is_paid: bool | None = None
     category_id: int | None = None
 
 class TransactionResponse(BaseModel):
@@ -40,5 +42,6 @@ class TransactionResponse(BaseModel):
     total_installments: int = 0
     value_installment: Decimal = Decimal("0.00")
     actual_installment: int = 0
+    is_paid: bool = False
     category_id: int
     

@@ -349,3 +349,26 @@ button[type="submit"] {
 button[type="submit"]:hover {
     background: var(--accent-hover);
 }
+
+/* Back Button */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.btn-back:hover {
+    background: var(--bg);
+    border-color: var(--text);
+    transform: translateX(-2px);
+}

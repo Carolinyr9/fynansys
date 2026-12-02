@@ -53,17 +53,19 @@ async function loadExpensesByCategory() {
         expensesContainer.innerHTML = "<h3>Despesas por Categoria</h3>"
 
         expensesByCategory.forEach(expenseItem => {
-            const categoryCard = document.createElement("div")
+            if(expenseItem.total_expenses > 0){
+                const categoryCard = document.createElement("div")
 
-            const categoryNameElement = document.createElement("p")
-            categoryNameElement.textContent = expenseItem.category_name
-            categoryCard.appendChild(categoryNameElement)
+                const categoryNameElement = document.createElement("p")
+                categoryNameElement.textContent = expenseItem.category_name
+                categoryCard.appendChild(categoryNameElement)
 
-            const expenseAmountElement = document.createElement("p")
-            expenseAmountElement.textContent = currencyFormatter.format(expenseItem.total_expenses)
-            categoryCard.appendChild(expenseAmountElement)
+                const expenseAmountElement = document.createElement("p")
+                expenseAmountElement.textContent = currencyFormatter.format(expenseItem.total_expenses)
+                categoryCard.appendChild(expenseAmountElement)
 
-            expensesContainer.appendChild(categoryCard)
+                expensesContainer.appendChild(categoryCard)
+            }  
         })
 
         renderCategoryChart(expensesByCategory)
