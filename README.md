@@ -32,6 +32,49 @@ Certifique-se de ter o **Python 3** e o **pip** instalados em sua máquina.
 ### Passo a passo
 
 1. **Clone o repositório:**
-   ```bash
+```bash
    git clone [https://github.com/seu-usuario/fynansys.git](https://github.com/seu-usuario/fynansys.git)
    cd fynansys
+```
+
+2. **(Opcional, mas recomendado) Crie e ative um ambiente virtual:**
+
+```bash
+python -m venv venv
+# No Linux/macOS:
+source venv/bin/activate
+# No Windows:
+venv\Scripts\activate
+
+```
+
+
+3. **Instale as dependências:**
+```bash
+pip install -r requirements.txt
+
+```
+
+
+4. **Inicie o servidor:**
+```bash
+uvicorn app.main:app --reload
+
+```
+
+---
+
+## 🌐 Acessando a Aplicação
+
+Após iniciar o servidor, a API estará rodando localmente (por padrão, na porta `8000`):
+
+* **Aplicação / Rotas principais:** `http://localhost:8000`
+* **Documentação interativa (Swagger UI):** `http://localhost:8000/docs`
+
+Abra o navegador na URL correspondente para visualizar a interface e começar a gerenciar suas transações!
+
+---
+
+## 🤝 Contribuições e Feedback
+
+Curtiu o projeto? Se tiver alguma dúvida, sugestão de melhoria ou encontrar algum problema, sinta-se à vontade para abrir uma [suspicious link removed].
