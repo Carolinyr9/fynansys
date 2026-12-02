@@ -66,10 +66,10 @@ uvicorn app.main:app --reload
 
 ## 🌐 Acessando a Aplicação
 
-Após iniciar o servidor, a API estará rodando localmente (por padrão, na porta `8000`):
+Após iniciar o servidor, a API estará rodando localmente:
 
-* **Aplicação / Rotas principais:** `http://localhost:8000`
-* **Documentação interativa (Swagger UI):** `http://localhost:8000/docs`
+* **Aplicação / Rotas principais:** `http://127.0.0.1:8000/`
+* **Documentação interativa (Swagger UI):** `http://127.0.0.1:8000/docs`
 
 Abra o navegador na URL correspondente para visualizar a interface e começar a gerenciar suas transações!
 
