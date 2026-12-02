@@ -66,12 +66,30 @@ def delete_category(id: int, session: Session = Depends(get_db)):
     session.delete(category)
     session.commit()
 
+@app.get("/categories/by-name/{name}", status_code=204)
+def search_category_by_name(name: str, session: Session = Depends(get_db)):
+    category = session.scalars(select(Category).where(Category.name == name)).first()
+    
+    if category is None:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    return category
+
 @app.get("/transactions", response_model=list[TransactionResponse])
 def search_transactions(session: Session = Depends(get_db)):
     stmt = select(Transaction)
     transactions = session.scalars(stmt).all()
 
     return transactions
+
+@app.get("/transactions/{id}", response_model=TransactionResponse)
+def get_transaction_by_id(id: int, session: Session = Depends(get_db)):
+    transaction = session.get(Transaction, id)
+
+    if transaction is None:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+
+    return transaction
 
 @app.post("/transactions", response_model=TransactionResponse)
 def create_transaction(transaction: TransactionCreate, session: Session = Depends(get_db)):
