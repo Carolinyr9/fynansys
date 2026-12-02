@@ -23,9 +23,9 @@ async function loadTransactions() {
 
             const transactionTypeElement = document.createElement("p");
             if (transaction.transaction_type === "INCOME") {
-                transactionTypeElement.textContent = "Recebido";
+                transactionTypeElement.textContent = "Receita";
             } else {
-                transactionTypeElement.textContent = "Gasto";
+                transactionTypeElement.textContent = "Despesa";
             }
             transactionCard.appendChild(transactionTypeElement);
 

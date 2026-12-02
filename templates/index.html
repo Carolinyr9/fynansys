@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FynanSys</title>
+    <link rel="stylesheet" href="../static/css/style.css">
 </head>
 <body>
     <header>
@@ -37,7 +38,21 @@
             </section>
 
             <section id="geral-insights">
-
+                <h3>Visão Geral</h3>
+                <div class="charts-grid">
+                    <div class="chart-box">
+                        <h4>Receitas vs. Despesas</h4>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="incomeExpenseChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <h4>Gastos por Categoria</h4>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
             </section>
 
         </section>
@@ -60,6 +75,7 @@
         <p>Sistema de gerenciamento pessoal</p>
         <p>Github</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="../static/js/dashboard.js"></script>
 </body>
 </html>

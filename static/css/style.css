@@ -1,0 +1,351 @@
+/* FynanSys - Minimalist Stylesheet */
+:root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #18181b;
+    --accent-hover: #3f3f46;
+    --income: #15803d;
+    --expense: #b91c1c;
+    --radius: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header & Footer */
+header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+header p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+}
+
+footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 1.25rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+footer h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Main Layout */
+main {
+    width: 100%;
+    max-width: 860px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    flex: 1;
+}
+
+h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+}
+
+h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Dashboard Summary Cards */
+#values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+#values > div {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+}
+
+#values h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+}
+
+#values p {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+#total-income {
+    color: var(--income);
+}
+
+#total-expenses {
+    color: var(--expense);
+}
+
+/* Dashboard Charts & Breakdown */
+#dashboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+#expenses-by-categories,
+#geral-insights {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+}
+
+#expenses-by-categories > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.925rem;
+}
+
+#expenses-by-categories > div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+#expenses-by-categories > div p:last-child {
+    font-weight: 500;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+}
+
+.chart-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.chart-box h4 {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    height: 220px;
+    width: 100%;
+}
+
+/* Management Navigation */
+#management {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+#management h3 {
+    width: 100%;
+    margin-bottom: 0.25rem;
+}
+
+#management a {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+#management a:hover {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+}
+
+/* Lists (Transactions & Categories) */
+#view-transactions,
+#view-categories {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+#view-transactions > div,
+#view-categories > div {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+#view-transactions > div p:first-child,
+#view-categories > div p:first-child {
+    font-weight: 600;
+    min-width: 140px;
+}
+
+#view-transactions > div p,
+#view-categories > div p {
+    font-size: 0.9rem;
+}
+
+#view-transactions > div p:nth-child(3),
+#view-categories > div p:nth-child(2) {
+    color: var(--muted);
+    flex: 1;
+}
+
+#view-transactions > div p:nth-child(4) {
+    font-weight: 600;
+}
+
+/* Forms */
+#insert-transaction,
+#edit-transaction,
+#insert-category,
+#edit-category {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+}
+
+form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+}
+
+form label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-top: 0.25rem;
+}
+
+form p {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-top: 0.35rem;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"] {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus {
+    outline: none;
+    border-color: var(--text);
+    background: var(--surface);
+}
+
+input[type="radio"] {
+    accent-color: var(--text);
+    margin-right: 0.5rem;
+    width: auto;
+}
+
+/* Buttons */
+button {
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+button:hover {
+    background: var(--bg);
+    border-color: #d4d4d8;
+}
+
+button[type="submit"] {
+    background: var(--accent);
+    color: var(--surface);
+    border-color: var(--accent);
+    margin-top: 0.75rem;
+    padding: 0.65rem 1.25rem;
+}
+
+button[type="submit"]:hover {
+    background: var(--accent-hover);
+}
